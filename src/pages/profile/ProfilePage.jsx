@@ -30,6 +30,7 @@ import {
     notifyProfilePhotoUpdated,
 } from '../../widgets/profile/model/profile-photo.helpers';
 import { notifySuccess } from '../../widgets/notifications/model/notifications.store';
+import { EmailVerificationStatus } from '../../widgets/verification/ui/EmailVerificationStatus';
 
 export function ProfilePage() {
     const [form, setForm] = useState(initialProfileForm);
@@ -39,13 +40,11 @@ export function ProfilePage() {
     const [errors, setErrors] = useState({});
     const [isSaving, setIsSaving] = useState(false);
     const [submitError, setSubmitError] = useState('');
-    const [submitSuccess, setSubmitSuccess] = useState('');
 
     const [isProfileLoading, setIsProfileLoading] = useState(false);
     const [profileLoadError, setProfileLoadError] = useState('');
 
     const [profilePhoto, setProfilePhoto] = useState('');
-    const [initialProfilePhoto, setInitialProfilePhoto] = useState('');
     const [profilePhotoError, setProfilePhotoError] = useState('');
     const [profilePhotoFile, setProfilePhotoFile] = useState(null);
     const [shouldDeleteProfilePhoto, setShouldDeleteProfilePhoto] =
@@ -65,7 +64,6 @@ export function ProfilePage() {
         }));
 
         setSubmitError('');
-        setSubmitSuccess('');
     }
 
     async function handleSubmit(event) {
@@ -132,7 +130,6 @@ export function ProfilePage() {
             };
 
             setInitialLoadedForm(nextInitialForm);
-            setInitialProfilePhoto(nextAvatar);
             setProfilePhoto(nextAvatar);
             setProfilePhotoFile(null);
             setShouldDeleteProfilePhoto(false);
@@ -169,7 +166,6 @@ export function ProfilePage() {
                     setInitialLoadedForm(mappedProfile);
 
                     setProfilePhoto(avatar);
-                    setInitialProfilePhoto(avatar);
                     setProfilePhotoFile(null);
                     setProfilePhotoError('');
                     setShouldDeleteProfilePhoto(false);
@@ -223,10 +219,6 @@ export function ProfilePage() {
                         </Typography>
                     </Box>
 
-                    {isProfileLoading && (
-                        <Alert severity='info'>Загрузка профиля...</Alert>
-                    )}
-
                     {profileLoadError && (
                         <Alert severity='error'>{profileLoadError}</Alert>
                     )}
@@ -235,21 +227,19 @@ export function ProfilePage() {
                         <Alert severity='error'>{submitError}</Alert>
                     )}
 
-                    {submitSuccess && (
-                        <Alert severity='success'>{submitSuccess}</Alert>
-                    )}
+                    <EmailVerificationStatus />
 
                     <ProfilePhotoUploader
                         value={profilePhoto}
                         error={profilePhotoError}
                         disabled={isSaving || isProfileLoading}
+                        isLoading={isProfileLoading}
                         onChange={(nextPhoto, file) => {
                             setProfilePhoto(nextPhoto);
                             setProfilePhotoFile(file);
                             setShouldDeleteProfilePhoto(false);
                             setProfilePhotoError('');
                             setSubmitError('');
-                            setSubmitSuccess('');
                         }}
                         onRemove={() => {
                             setProfilePhoto('');
@@ -257,7 +247,6 @@ export function ProfilePage() {
                             setShouldDeleteProfilePhoto(true);
                             setProfilePhotoError('');
                             setSubmitError('');
-                            setSubmitSuccess('');
                         }}
                         onError={setProfilePhotoError}
                     />
